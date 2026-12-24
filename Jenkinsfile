@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB = credentials('dockerhub')      // username + token
+        DOCKERHUB = credentials('dockerhub-credentials')      // username + token
         DOCKERHUB_USER = "${env.DOCKERHUB_USR}"   // read by docker-compose.yml
     }
 
