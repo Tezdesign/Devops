@@ -14,7 +14,8 @@ pipeline {
             steps { sh 'mvn -B -f backend/pom.xml clean compile' }
         }
         stage('Images Docker') {
-            steps { sh 'docker compose build' }
+            steps { sh 'docker compose build backend'
+                sh 'docker compose build frontend' }
         }
         stage('Docker Hub') {
             steps {
