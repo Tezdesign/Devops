@@ -45,6 +45,15 @@ pipeline {
         stage('Deploiement') {
             steps { sh 'docker compose up -d' }
         }
+        stage('Kubernetes') {
+            steps {
+                sh 'kubectl apply -f k8s/'
+                // tag "latest" : on redemarre pour que les pods tirent la nouvelle image
+                sh 'kubectl rollout restart deployment/backend deployment/frontend'
+                sh 'kubectl rollout status deployment/backend --timeout=300s'
+                sh 'kubectl rollout status deployment/frontend --timeout=300s'
+            }
+        }
     }
 
     post {
