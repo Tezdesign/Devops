@@ -14,6 +14,16 @@ pipeline {
             // unit tests only: contextLoads needs a running MySQL
             steps { sh "mvn -B -f backend/pom.xml clean verify -Dtest='*Test'" }
         }
+        stage('Tests Frontend') {
+            // produit frontend/coverage/frontend/lcov.info, lu par SonarQube
+            steps {
+                sh '''
+                    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e NG_CLI_ANALYTICS=false \\
+                        -v "$WORKSPACE/frontend:/usr/src" -w /usr/src node:24-slim \\
+                        sh -c "npm ci && npx ng test --no-watch --coverage --coverage-reporters=lcov"
+                '''
+            }
+        }
         stage('SonarQube') {
             environment { SONAR_TOKEN = credentials('sonar-token') }
             steps {
@@ -28,6 +38,8 @@ pipeline {
                         -e HOME=/tmp -e SONAR_TOKEN -e SONAR_HOST_URL=http://localhost:9000 \\
                         -v "$WORKSPACE/frontend:/usr/src" -w /usr/src node:24-slim \\
                         npx --yes @sonar/scan -Dsonar.projectKey=gestion-frontend -Dsonar.sources=src \\
+                        -Dsonar.exclusions=**/*.spec.ts -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts \\
+                        -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info \\
                         -Dsonar.working.directory=/tmp/scannerwork
                 '''
             }
