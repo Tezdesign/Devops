@@ -39,10 +39,13 @@ services:
       minikube:                       # pour lire Kubernetes
         # adresse fixe : sinon Prometheus peut prendre celle de Minikube (.2) au redemarrage
         ipv4_address: 192.168.49.100
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # pour joindre Jenkins
     ports:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
 
   grafana:

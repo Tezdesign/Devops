@@ -57,7 +57,11 @@ pipeline {
         }
         stage('Supervision') {
             // l'application elle-meme est deployee dans Kubernetes (stage suivant)
-            steps { sh 'docker compose up -d prometheus grafana' }
+            steps {
+                sh 'docker compose up -d prometheus grafana'
+                // relit prometheus.yml et alerts.yml : le checkout remplace les fichiers montes
+                sh 'docker compose restart prometheus'
+            }
         }
         stage('Kubernetes') {
             steps {

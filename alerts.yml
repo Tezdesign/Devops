@@ -1,0 +1,13 @@
+groups:
+  - name: disponibilite
+    rules:
+      - alert: CibleInjoignable
+        expr: up == 0
+        for: 1m
+        annotations:
+          summary: "{{ $labels.job }} ne repond plus"
+      - alert: MySQLArrete
+        expr: mysql_up == 0     # l'exporter repond, mais pas MySQL
+        for: 1m
+        annotations:
+          summary: "MySQL ne repond plus"
