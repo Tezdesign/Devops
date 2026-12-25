@@ -20,6 +20,18 @@ pipeline {
                 sh 'mvn -B -f backend/pom.xml org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.projectKey=gestion-projets'
             }
         }
+        stage('SonarQube Frontend') {
+            environment { SONAR_TOKEN = credentials('sonar-token') }
+            steps {
+                sh '''
+                    docker run --rm --network host --user "$(id -u):$(id -g)" \\
+                        -e SONAR_TOKEN -e SONAR_HOST_URL=http://localhost:9000 \\
+                        -v "$WORKSPACE/frontend:/usr/src" sonarsource/sonar-scanner-cli \\
+                        -Dsonar.projectKey=gestion-frontend -Dsonar.sources=src \\
+                        -Dsonar.userHome=/tmp/.sonar -Dsonar.working.directory=/tmp/scannerwork
+                '''
+            }
+        }
         stage('Images Docker') {
             steps { sh 'docker compose build backend'
                 sh 'docker compose build frontend' }
