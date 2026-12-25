@@ -68,6 +68,10 @@ pipeline {
                 sh 'kubectl rollout status deployment/frontend --timeout=300s'
             }
         }
+        stage('Test d\'integration') {
+            // sur l'application deployee : frontend -> backend -> MySQL
+            steps { sh 'sh test-integration.sh "http://$(kubectl get nodes -o jsonpath="{.items[0].status.addresses[0].address}"):30080"' }
+        }
     }
 
     post {
