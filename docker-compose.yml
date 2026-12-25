@@ -34,6 +34,11 @@ services:
   prometheus:
     image: prom/prometheus:latest
     restart: unless-stopped
+    networks:
+      default:                        # pour Grafana
+      minikube:                       # pour lire Kubernetes
+        # adresse fixe : sinon Prometheus peut prendre celle de Minikube (.2) au redemarrage
+        ipv4_address: 192.168.49.100
     ports:
       - "9090:9090"
     volumes:
@@ -47,6 +52,10 @@ services:
       - "3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana
+
+networks:
+  minikube:
+    external: true                    # cree par "minikube start"
 
 volumes:
   mysql-data:

@@ -26,6 +26,8 @@ kind: Service
 metadata:
   name: backend            # nom utilise par nginx.conf du frontend
 spec:
+  type: NodePort
   selector: { app: backend }
   ports:
     - port: 8080
+      nodePort: 30081        # lu par Prometheus
