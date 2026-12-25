@@ -13,7 +13,7 @@ services:
       retries: 30
 
   backend:
-    image: ${DOCKERHUB_USER:-local}/gestion-backend:latest
+    image: ${DOCKERHUB_USER:-local}/gestion-backend:${TAG:-latest}
     restart: unless-stopped
     build: ./backend
     environment:
@@ -23,7 +23,7 @@ services:
         condition: service_healthy
 
   frontend:
-    image: ${DOCKERHUB_USER:-local}/gestion-frontend:latest
+    image: ${DOCKERHUB_USER:-local}/gestion-frontend:${TAG:-latest}
     restart: unless-stopped
     build: ./frontend
     ports:

@@ -4,6 +4,7 @@ pipeline {
     environment {
         DOCKERHUB = credentials('dockerhub-credentials')      // username + token
         DOCKERHUB_USER = "${env.DOCKERHUB_USR}"   // read by docker-compose.yml
+        TAG = "${env.BUILD_NUMBER}"               // version des images : une par build
     }
 
     stages {
@@ -60,9 +61,9 @@ pipeline {
         }
         stage('Kubernetes') {
             steps {
+                // met le numero du build a la place du tag (le checkout suivant remet les fichiers)
+                sh 'sed -i "s/\\(gestion-[a-z]*\\):.*/\\1:$TAG/" k8s/backend.yaml k8s/frontend.yaml'
                 sh 'kubectl apply -f k8s/'
-                // tag "latest" : on redemarre pour que les pods tirent la nouvelle image
-                sh 'kubectl rollout restart deployment/backend deployment/frontend'
                 sh 'kubectl rollout status deployment/backend --timeout=300s'
                 sh 'kubectl rollout status deployment/frontend --timeout=300s'
             }
