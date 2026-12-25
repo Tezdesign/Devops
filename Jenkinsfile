@@ -25,10 +25,10 @@ pipeline {
             steps {
                 sh '''
                     docker run --rm --network host --user "$(id -u):$(id -g)" \\
-                        -e SONAR_TOKEN -e SONAR_HOST_URL=http://localhost:9000 \\
-                        -v "$WORKSPACE/frontend:/usr/src" sonarsource/sonar-scanner-cli \\
-                        -Dsonar.projectKey=gestion-frontend -Dsonar.sources=src \\
-                        -Dsonar.userHome=/tmp/.sonar -Dsonar.working.directory=/tmp/scannerwork
+                        -e HOME=/tmp -e SONAR_TOKEN -e SONAR_HOST_URL=http://localhost:9000 \\
+                        -v "$WORKSPACE/frontend:/usr/src" -w /usr/src node:24-slim \\
+                        npx --yes @sonar/scan -Dsonar.projectKey=gestion-frontend -Dsonar.sources=src \\
+                        -Dsonar.working.directory=/tmp/scannerwork
                 '''
             }
         }
