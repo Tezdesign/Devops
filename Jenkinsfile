@@ -10,8 +10,9 @@ pipeline {
         stage('Checkout') {
             steps { checkout scm }
         }
-        stage('Compile') {
-            steps { sh 'mvn -B -f backend/pom.xml clean compile' }
+        stage('Tests') {
+            // unit tests only: contextLoads needs a running MySQL
+            steps { sh "mvn -B -f backend/pom.xml clean verify -Dtest='*ImplTest'" }
         }
         stage('SonarQube') {
             environment { SONAR_TOKEN = credentials('sonar-token') }
