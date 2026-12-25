@@ -15,7 +15,12 @@ describe('Services HTTP', () => {
   });
   afterEach(() => http.verify());
 
-  const attend = (method: string, url: string) => http.expectOne({ method, url }).flush(null);
+  // repond a l'appel attendu et renvoie sa methode HTTP
+  const attend = (url: string) => {
+    const appel = http.expectOne(url);
+    appel.flush(null);
+    return appel.request.method;
+  };
 
   for (const [Service, api] of [
     [EntrepriseService, '/api/entreprise'],
@@ -25,18 +30,18 @@ describe('Services HTTP', () => {
   ] as const) {
     it(`CRUD ${api}`, () => {
       const s: any = TestBed.inject<any>(Service);
-      s.getAll().subscribe(); attend('GET', `${api}/all`);
-      s.getById(1).subscribe(); attend('GET', `${api}/get/1`);
-      s.add({}).subscribe(); attend('POST', `${api}/add`);
-      s.update({}).subscribe(); attend('PUT', `${api}/update`);
-      s.delete(1).subscribe(); attend('DELETE', `${api}/delete/1`);
+      s.getAll().subscribe(); expect(attend(`${api}/all`)).toBe('GET');
+      s.getById(1).subscribe(); expect(attend(`${api}/get/1`)).toBe('GET');
+      s.add({}).subscribe(); expect(attend(`${api}/add`)).toBe('POST');
+      s.update({}).subscribe(); expect(attend(`${api}/update`)).toBe('PUT');
+      s.delete(1).subscribe(); expect(attend(`${api}/delete/1`)).toBe('DELETE');
     });
   }
 
   it('affectations', () => {
     TestBed.inject(EquipeService).assignToEntreprise(1, 2).subscribe();
-    attend('PUT', '/api/equipe/assign-entreprise/1/2');
+    expect(attend('/api/equipe/assign-entreprise/1/2')).toBe('PUT');
     TestBed.inject(ProjetDetailleService).assignToProjet(3, 4).subscribe();
-    attend('PUT', '/api/projet-detaille/assign-projet/3/4');
+    expect(attend('/api/projet-detaille/assign-projet/3/4')).toBe('PUT');
   });
 });

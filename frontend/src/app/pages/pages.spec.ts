@@ -91,5 +91,6 @@ describe.each(PAGES)('Page %s', (_nom, Page, api, ligne, annexes) => {
     await clic('Supprimer');
     http.expectOne({ method: 'DELETE', url: `${api}/delete/1` }).flush(null);
     await repond([]);
+    expect(el.textContent).not.toContain('Modifier');
   });
 });
