@@ -27,7 +27,7 @@ pipeline {
         stage('SonarQube') {
             environment { SONAR_TOKEN = credentials('sonar-token') }
             steps {
-                sh 'mvn -B -f backend/pom.xml org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.projectKey=gestion-projets'
+                sh 'mvn -B -f backend/pom.xml org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.projectKey=gestion-projets -Dsonar.qualitygate.wait=true'
             }
         }
         stage('SonarQube Frontend') {
@@ -40,7 +40,7 @@ pipeline {
                         npx --yes @sonar/scan -Dsonar.projectKey=gestion-frontend -Dsonar.sources=src \\
                         -Dsonar.exclusions=**/*.spec.ts -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts \\
                         -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info \\
-                        -Dsonar.working.directory=/tmp/scannerwork
+                        -Dsonar.working.directory=/tmp/scannerwork -Dsonar.qualitygate.wait=true
                 '''
             }
         }
