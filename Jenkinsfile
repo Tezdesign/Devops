@@ -13,6 +13,12 @@ pipeline {
         stage('Compile') {
             steps { sh 'mvn -B -f backend/pom.xml clean compile' }
         }
+        stage('SonarQube') {
+            environment { SONAR_TOKEN = credentials('sonar-token') }
+            steps {
+                sh 'mvn -B -f backend/pom.xml org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.projectKey=gestion-projets'
+            }
+        }
         stage('Images Docker') {
             steps { sh 'docker compose build backend'
                 sh 'docker compose build frontend' }
