@@ -54,8 +54,9 @@ pipeline {
                 sh 'docker compose push backend frontend'
             }
         }
-        stage('Deploiement') {
-            steps { sh 'docker compose up -d' }
+        stage('Supervision') {
+            // l'application elle-meme est deployee dans Kubernetes (stage suivant)
+            steps { sh 'docker compose up -d prometheus grafana' }
         }
         stage('Kubernetes') {
             steps {
